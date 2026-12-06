@@ -2,11 +2,38 @@
 
 Custom GLSL background shaders for [Ghostty](https://ghostty.org/).
 
+## Previews
+
+### Neon Clock (`shaders/neon_clock_lq.glsl` / `shaders/neon_clock_hq.glsl`)
+
+Rain on a fogged window with a glowing neon clock and bokeh streetlights.
+`neon_clock_lq.glsl` preserves near-identical visual quality at ~1/12 the GPU load of `neon_clock_hq.glsl`.
+
+![Neon Clock Ghostty preview](assets/neon_clock.gif)
+
+### Rain (`shaders/rain.glsl`)
+
+Rain bokeh and trickling water drops on a fogged window.
+
+![Rain Ghostty preview](assets/rain.gif)
+
+### Skyscrapers (`shaders/skyscrapers.glsl`)
+
+Rainy night skyscrapers and city lights behind a fogged window.
+
+![Skyscrapers Ghostty preview](assets/skyscrapers.gif)
+
+### New York (`shaders/newyork.glsl`)
+
+Rainy New York street perspective behind water-beaded glass.
+
+![New York Ghostty preview](assets/newyork.gif)
+
 ## Shaders
 
 | File | Description |
 | --- | --- |
-| `shaders/neon_clock_lq.glsl` | Rain on a fogged window with a glowing neon clock (optimized lightweight version, ~1/12 GPU load with near-identical visual fidelity) |
+| `shaders/neon_clock_lq.glsl` | Rain on a fogged window with a glowing neon clock (optimized lightweight version, ~1/12 GPU load) |
 | `shaders/neon_clock_hq.glsl` | Rain on a fogged window with a glowing neon clock (original high-quality version) |
 | `shaders/rain.glsl` | Rain bokeh on a fogged window |
 | `shaders/skyscrapers.glsl` | Rainy night skyscrapers behind a fogged window |

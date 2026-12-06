@@ -8,8 +8,6 @@ Custom GLSL background shaders for [Ghostty](https://ghostty.org/).
 
 ## Cosmic Nebula
 
-[![Cosmic Nebula](assets/cosmic_nebula.png)](assets/cosmic_nebula.mp4)
-
 ```ini
 custom-shader = /path/to/ghostty-shader-lab/shaders/cosmic_nebula.glsl
 custom-shader-animation = always

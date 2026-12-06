@@ -10,6 +10,7 @@
 //   RAIN_HEAVY        : 0.0 = gentle rain, 1.0 = heavy downpour
 //   RAIN_CAMERA_DRIFT : 0.0 = still camera, 1.0 = subtle handheld parallax drift
 //   RAIN_DIM_TEXT     : Subtle dark backing behind bright bokeh to keep text legible (0.0 .. 1.0)
+//   RAIN_TOP_FADE     : Smooth top-edge fade into iBackgroundColor to blend with titlebar (0.0 .. 0.3)
 // =============================================================================
 
 #define RAIN_SCENE        0
@@ -18,6 +19,7 @@
 #define RAIN_HEAVY        0.25
 #define RAIN_CAMERA_DRIFT 1.0
 #define RAIN_DIM_TEXT     0.42
+#define RAIN_TOP_FADE     0.12
 
 const float PI = 3.14159265359;
 
@@ -727,6 +729,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float maxC = max(bg.r, max(bg.g, bg.b));
     bg /= (1.0 + maxC * RAIN_DIM_TEXT);
     bg = mix(iBackgroundColor * 0.55, bg, 0.92);
+    if (RAIN_TOP_FADE > 0.001) {
+        float topFade = smoothstep(0.0, RAIN_TOP_FADE, uvTop.y);
+        bg = mix(iBackgroundColor, bg, topFade);
+    }
 
     // Separate default background pixels from text, cursor and colored UI cells
     vec3 termStraight = term.rgb / max(term.a, 0.001);

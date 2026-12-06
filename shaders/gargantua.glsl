@@ -12,6 +12,7 @@
 //   BH_SHOW_PLANET  : 1 = show Miller's planet silhouette with crescent rim light, 0 = hide
 //   BH_GLOW         : Optical bloom & lens halation strength (0.0 .. 1.5)
 //   BH_FILM_GRAIN   : IMAX 70mm silver-halide film grain & optical texture (0.0 .. 2.0)
+//   BH_TOP_FADE     : Smooth top-edge fade into iBackgroundColor to blend with titlebar (0.0 .. 0.3)
 // =============================================================================
 
 #define BH_BRIGHTNESS   0.95
@@ -20,6 +21,7 @@
 #define BH_SHOW_PLANET  1
 #define BH_GLOW         1.0
 #define BH_FILM_GRAIN   1.0
+#define BH_TOP_FADE     0.12
 
 const float PI  = 3.14159265359;
 const float TAU = 6.28318530718;
@@ -603,6 +605,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     if (BH_DIM_TEXT > 0.001) {
         float maxC = max(bg.r, max(bg.g, bg.b));
         bg /= (1.0 + maxC * BH_DIM_TEXT);
+    }
+    if (BH_TOP_FADE > 0.001) {
+        float topFade = smoothstep(0.0, BH_TOP_FADE, uvTop.y);
+        bg = mix(iBackgroundColor, bg, topFade);
     }
 
     vec4 term = texture(iChannel0, uvScreen);

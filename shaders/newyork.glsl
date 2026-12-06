@@ -10,6 +10,7 @@
 //   TRAFFIC_SPEED     : Speed multiplier for moving cars when SHOW_CARS == 1
 //   RAIN_RIVULETS     : Intensity of sinuous vertical rainwater streams on the glass (0.0 .. 1.5)
 //   RAIN_CAMERA_DRIFT : Subtle handheld parallax drift (0.0 = still, 1.0 = subtle)
+//   RAIN_TOP_FADE     : Smooth top-edge fade into iBackgroundColor to blend with titlebar (0.0 .. 0.3)
 // =============================================================================
 
 #define RAIN_BRIGHTNESS   0.68
@@ -18,6 +19,7 @@
 #define TRAFFIC_SPEED     1.00
 #define RAIN_RIVULETS     1.00
 #define RAIN_CAMERA_DRIFT 0.70
+#define RAIN_TOP_FADE     0.12
 
 const float PI = 3.14159265359;
 
@@ -567,6 +569,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     if (RAIN_DIM_TEXT > 0.001) {
         float maxC = max(bg.r, max(bg.g, bg.b));
         bg /= (1.0 + maxC * RAIN_DIM_TEXT);
+    }
+    if (RAIN_TOP_FADE > 0.001) {
+        float topFade = smoothstep(0.0, RAIN_TOP_FADE, uvTop.y);
+        bg = mix(iBackgroundColor, bg, topFade);
     }
 
     // Composite behind Ghostty terminal content with crisp text legibility

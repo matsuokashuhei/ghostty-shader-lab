@@ -1,0 +1,3 @@
+shaders/neon_clock*_live.glsl
+shaders/.neon_clock*_live.*
+.DS_Store

@@ -6,11 +6,16 @@ Custom GLSL background shaders for [Ghostty](https://ghostty.org/).
 
 ## Previews
 
+## Gargantua
+https://github.com/user-attachments/assets/7e598386-baf8-4d7e-911d-96df9f639302
+
+```ini
+custom-shader = /path/to/ghostty-shader-lab/shaders/gargantua.glsl
+custom-shader-animation = always
+```
+
+## Neon
 https://github.com/user-attachments/assets/23a53256-99e5-4bac-97db-5bf5332c848c
-
-## Usage
-
-Add the shader path to `~/.config/ghostty/config.ghostty`:
 
 ```ini
 custom-shader = /path/to/ghostty-shader-lab/shaders/neon_clock_lq_live.glsl

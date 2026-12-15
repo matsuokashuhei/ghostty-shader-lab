@@ -253,10 +253,12 @@ vec4 evalDiskSlice(vec3 p, vec3 rayDir, float t, float totalBend, int crossingId
     return vec4(emitCol, opacity);
 }
 
+const float DISK_LIMIT = 17.0;
+
 // 3-slice slab integrator for foreground billowing 3D cloud depth & anti-aliased richness
 vec4 evalDiskCrossing(vec3 hitPos, vec3 hitDir, float t, float totalBend, int crossingIdx) {
     float r = length(hitPos.xz);
-    if (r < 1.55 || r > 17.0) return vec4(0.0);
+    if (r < 1.55 || r > DISK_LIMIT) return vec4(0.0);
 
     float isLensed = smoothstep(0.28, 0.90, totalBend);
     if (isLensed > 0.65 || crossingIdx > 0) {
@@ -456,6 +458,22 @@ vec3 evalGargantua(vec2 uvTop, vec2 res, float aspect, float t) {
     vec3 angMom = cross(pos, dir);
     float h2 = dot(angMom, angMom);
 
+    // Rotational symmetry makes the ray's angular sweep depend only on h.
+    // Numerically bounded for this camera, step rule and disk radii [1.55, 17].
+    // Recheck these bounds if any of those change. In both ranges the sweep
+    // through the disk is < PI, so the ray crosses its plane at most once.
+    float h = sqrt(h2);
+    bool captured = h < 3.5;  // Falls into the horizon.
+    bool wide = h > 6.25;     // Closest approach > 5.6, far outside the ring.
+    bool singleCrossing = captured || wide;
+
+    // At sweep angle theta, a plane crossing requires
+    // pTilt.y = -length(pTilt) * tan(camElev) * cot(theta).
+    // Padded bounds from sweeping h: captured y <= 0.068, wide y >= -0.696,
+    // wide y * (h - 5.8) <= 0.360, and no disk hits above h = 17.27.
+    bool missesDisk = (captured && pTilt.y > 0.09) ||
+                      (wide && (h > 17.5 || pTilt.y < -0.75 || pTilt.y * (h - 5.8) > 0.40));
+
     vec3 accumLight = vec3(0.0);
     float transmittance = 1.0;
     float minR = 1e6;
@@ -464,10 +482,11 @@ vec3 evalGargantua(vec2 uvTop, vec2 res, float aspect, float t) {
     int crossings = 0;
 
     const float rHorizon = 1.02;
-    const float rEscape  = 38.0;
     const int MAX_STEPS  = 104;
 
-    for (int i = 0; i < MAX_STEPS; i++) {
+    // Skip only the geodesic integration. Glow, planet and film still apply.
+    int stepLimit = missesDisk ? 0 : MAX_STEPS;
+    for (int i = 0; i < stepLimit; i++) {
         float r2 = dot(pos, pos);
         float r  = sqrt(r2);
         minR = min(minR, r);
@@ -476,7 +495,8 @@ vec3 evalGargantua(vec2 uvTop, vec2 res, float aspect, float t) {
             hitHorizon = true;
             break;
         }
-        if (r > rEscape && dot(pos, dir) > 0.0) {
+        // An outbound ray beyond the disk can no longer affect minR or emission.
+        if (r > DISK_LIMIT && dot(pos, dir) > 0.0) {
             break;
         }
 
@@ -513,6 +533,7 @@ vec3 evalGargantua(vec2 uvTop, vec2 res, float aspect, float t) {
                     break;
                 }
             }
+            if (singleCrossing) break;
         }
 
         pos = nextPos;
@@ -520,7 +541,7 @@ vec3 evalGargantua(vec2 uvTop, vec2 res, float aspect, float t) {
     }
 
     // Razor-sharp relativistic photon ring tracing the entire shadow edge (top, left, and bottom glint!)
-    if (!hitHorizon) {
+    if (!singleCrossing && !hitHorizon) {
         float photonRing = exp(-pow((minR - 1.504) / 0.028, 2.0));
         float innerHalo  = exp(-pow((minR - 1.56)  / 0.09,  2.0)) * 0.25;
         float bottomGlint = exp(-pow((pTilt.x - 0.05) / 0.14, 2.0)) * step(pTilt.y, -0.15) * 1.45;
@@ -596,6 +617,19 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float aspect = res.x / res.y;
     float t = iTime;
 
+    vec4 term = texture(iChannel0, uvScreen);
+    vec3 termStraight = term.rgb / max(term.a, 0.001);
+    float distPremul   = length(term.rgb - iBackgroundColor * term.a);
+    float distStraight = length(termStraight - iBackgroundColor);
+    float bgDiff       = min(distPremul, distStraight);
+    float fgMask       = smoothstep(0.015, 0.14, bgDiff);
+
+    // Fully covered terminal pixels never use the background.
+    if (fgMask == 1.0) {
+        fragColor = vec4(termStraight, 1.0);
+        return;
+    }
+
     vec3 sceneCol = evalGargantua(uvTop, res, aspect, t);
 
     // ── Composite behind Ghostty terminal content with crisp text legibility
@@ -604,13 +638,6 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         float maxC = max(bg.r, max(bg.g, bg.b));
         bg /= (1.0 + maxC * BH_DIM_TEXT);
     }
-
-    vec4 term = texture(iChannel0, uvScreen);
-    vec3 termStraight = term.rgb / max(term.a, 0.001);
-    float distPremul   = length(term.rgb - iBackgroundColor * term.a);
-    float distStraight = length(termStraight - iBackgroundColor);
-    float bgDiff       = min(distPremul, distStraight);
-    float fgMask       = smoothstep(0.015, 0.14, bgDiff);
 
     vec3 finalRgb = mix(bg, termStraight, fgMask);
     fragColor = vec4(finalRgb, 1.0);

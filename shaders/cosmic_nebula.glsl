@@ -11,6 +11,7 @@
 //   CN_SPIN_SPEED    : Rotation speed multiplier (1.0 = ~5.0s half-turn, smooth 5s half-turn cycle)
 //   CN_VHS_STRENGTH  : Analog VHS low-pass softness, YIQ chroma bleed, glitches & grain (0.0 .. 1.0)
 //   CN_INTRO_GLITCH  : 1 = 3.4s VHS power-on, vertical roll & monochrome-to-color lock-in, 0 = skip
+//   CN_TOP_FADE      : Smooth top-edge fade into iBackgroundColor to blend with titlebar (0.0 .. 0.3)
 //   CN_TEXT_*        : Emblem text & font (any macOS font or .ttf/.otf file, or "builtin").
 //                      Update easily via:
 //                        ./scripts/set-cosmic-nebula-text.sh "YATTEIKI" --font "Futura-Bold"
@@ -23,6 +24,7 @@
 #define CN_SPIN_SPEED    1.0
 #define CN_VHS_STRENGTH  1.0
 #define CN_INTRO_GLITCH  1
+#define CN_TOP_FADE      0.12
 
 // BEGIN CN_TEXT_CONFIG (auto-managed by scripts/set-cosmic-nebula-text.sh)
 // Current text: "YATTEIKI" | font: "Futura-Bold"
@@ -1272,6 +1274,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     if (CN_DIM_TEXT > 0.001) {
         float maxC = max(bg.r, max(bg.g, bg.b));
         bg /= (1.0 + maxC * CN_DIM_TEXT);
+    }
+    if (CN_TOP_FADE > 0.001) {
+        float topFade = smoothstep(0.0, CN_TOP_FADE, uvTop.y);
+        bg = mix(iBackgroundColor, bg, topFade);
     }
 
     vec4 term = texture(iChannel0, uvScreen);

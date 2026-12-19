@@ -9,6 +9,7 @@
 //   RAIN_HEAVY         : 0.0 = gentle rain, 1.0 = heavy downpour
 //   RAIN_CAMERA_DRIFT  : 0.0 = still camera, 1.0 = subtle handheld parallax drift
 //   RAIN_DIM_TEXT      : Optional highlight compression for terminal text (0.0 = exact match)
+//   RAIN_TOP_FADE      : Smooth top-edge fade into iBackgroundColor to blend with titlebar (0.0 .. 0.3)
 //   NEON_CLOCK_FLICKER : 1.0 = realistic transformer flicker bursts, 0.0 = steady glow
 //   CLOCK_24H          : 0 = 12-hour format with AM/PM, 1 = 24-hour format
 //   CLOCK_START_HOUR   : Fallback start hour when Ghostty iDate is 0 (0..23, default 0 -> 12 AM)
@@ -20,6 +21,7 @@
 #define RAIN_HEAVY         0.28
 #define RAIN_CAMERA_DRIFT  1.0
 #define RAIN_DIM_TEXT      0.24
+#define RAIN_TOP_FADE      0.12
 #define NEON_CLOCK_FLICKER 1.0
 #define CLOCK_24H          0
 #define CLOCK_START_HOUR   0
@@ -973,6 +975,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     if (RAIN_DIM_TEXT > 0.001) {
         float maxC = max(bg.r, max(bg.g, bg.b));
         bg /= (1.0 + maxC * RAIN_DIM_TEXT);
+    }
+    if (RAIN_TOP_FADE > 0.001) {
+        float topFade = smoothstep(0.0, RAIN_TOP_FADE, uvTop.y);
+        bg = mix(iBackgroundColor, bg, topFade);
     }
 
     // ── Composite behind Ghostty terminal content with crisp text legibility
